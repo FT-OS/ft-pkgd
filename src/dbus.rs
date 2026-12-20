@@ -3,7 +3,7 @@
 //! The same `ft_pkg::Engine` backs both the Unix-socket API (main.rs) and
 //! this interface — one transaction implementation. Mutating methods are
 //! authorized server-side: the sender's uid is obtained from the bus
-//! daemon (`GetConnectionUnixProcessID`), never from client-supplied data.
+//! daemon (`GetConnectionUnixUser`), never from client-supplied data.
 //! On a system bus only uid 0 may install/remove (production Polkit policy
 //! in system/polkit/ gates the same actions at the D-Bus policy layer).
 //! The `--allow-nonroot-mutating` dev flag exists for session-bus tests.
@@ -51,7 +51,7 @@ impl PackageInterface {
         let conn = self.connection.get()?;
         let proxy = zbus::fdo::DBusProxy::new(conn).await.ok()?;
         let bus_name = zbus::names::BusName::try_from(sender.as_str()).ok()?;
-        proxy.get_connection_unix_process_id(bus_name).await.ok()
+        proxy.get_connection_unix_user(bus_name).await.ok()
     }
     async fn authorize(&self, header: zbus::message::Header<'_>) -> Result<()> {
         if self.allow_nonroot { return Ok(()); }
